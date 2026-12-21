@@ -1,9 +1,9 @@
-# [<img src="https://s3.vpndetection.io/vpndetection-public/brand/mark.svg" alt="VPNDetection" height="28"/>](https://vpndetection.io/) VPNDetection for Keycloak
+# [<img src="https://s3.vpndetection.io/vpndetection-public/brand/mark.svg" alt="VPNDetection" height="28"/>](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=keycloak-plugin) VPNDetection for Keycloak
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.vpndetection/vpndetection-keycloak)](https://central.sonatype.com/artifact/io.vpndetection/vpndetection-keycloak)
 [![license](https://img.shields.io/github/license/vpndetection-io/keycloak-plugin)](LICENSE)
 
-A [Keycloak](https://www.keycloak.org) authenticator that looks up the address each login and sign-up comes from with the [VPNDetection](https://vpndetection.io) API. For a VPN, a proxy, Tor, a privacy relay or a hosting network, it lets the user through, requires OTP, or denies them with a message.
+A [Keycloak](https://www.keycloak.org) authenticator that looks up the address each login and sign-up comes from with the [VPNDetection](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=keycloak-plugin) API. For a VPN, a proxy, Tor, a privacy relay or a hosting network, it lets the user through, requires OTP, or denies them with a message.
 
 ## Getting Started
 
@@ -13,7 +13,7 @@ Download `vpndetection-keycloak-<version>.jar` from the [latest release](https:/
 2. To require OTP, add a Conditional sub-flow after it holding **VPNDetection: Signal Requires OTP** and **OTP Form**, both Required.
 3. Bind the flow as the browser flow. For sign-ups, duplicate the **registration** flow and put the check first.
 
-Get a key at https://app.vpndetection.io/api/keys: a free key, with no card, checks VPNs, Tor and privacy relays. Behind a reverse proxy, start Keycloak with `--proxy-headers xforwarded` and `--proxy-trusted-addresses` set to your proxies, so the check sees each user's address rather than the proxy's.
+Get a key at [app.vpndetection.io/api/keys](https://app.vpndetection.io/api/keys?utm_source=readme&utm_medium=referral&utm_campaign=keycloak-plugin): a free key, with no card, checks VPNs, Tor and privacy relays. Behind a reverse proxy, start Keycloak with `--proxy-headers xforwarded` and `--proxy-trusted-addresses` set to your proxies, so the check sees each user's address rather than the proxy's.
 
 ## Settings
 
@@ -33,7 +33,7 @@ Get a key at https://app.vpndetection.io/api/keys: a free key, with no card, che
 
 ## What it sends
 
-For each login or sign-up, the address it came from, with your key, to https://api.vpndetection.io, naming `vpndetection-keycloak/<version>` in the User-Agent. Nothing about the user leaves Keycloak. Our privacy policy is at https://vpndetection.io/privacy, and questions go to support@vpndetection.io.
+For each login or sign-up, the address it came from, with your key, to https://api.vpndetection.io, naming `vpndetection-keycloak/<version>` in the User-Agent. Nothing about the user leaves Keycloak. Our privacy policy is at [vpndetection.io/privacy](https://vpndetection.io/privacy?utm_source=readme&utm_medium=referral&utm_campaign=keycloak-plugin), and questions go to support@vpndetection.io.
 
 ## Development
 
@@ -47,7 +47,7 @@ There are official VPNDetection client libraries available for many languages in
 
 VPN Detection API: Accurate anonymity detection identifying VPNs, residential proxies, hosting servers, Tor nodes, CDNs, relays and more.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.vpndetection.io/vpndetection-public/brand/logo-dark.svg"><img src="https://s3.vpndetection.io/vpndetection-public/brand/logo.svg" alt="VPNDetection" height="40"/></picture>](https://vpndetection.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.vpndetection.io/vpndetection-public/brand/logo-dark.svg"><img src="https://s3.vpndetection.io/vpndetection-public/brand/logo.svg" alt="VPNDetection" height="40"/></picture>](https://vpndetection.io/?utm_source=readme&utm_medium=referral&utm_campaign=keycloak-plugin)
 
 ## License
 
