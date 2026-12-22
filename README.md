@@ -37,7 +37,7 @@ For each login or sign-up, the address it came from, with your key, to https://a
 
 ## Development
 
-`mvn package` builds the jar and runs the unit tests against a stand-in API. `scripts/e2e.sh [<keycloak version>]` installs the jar in Keycloak's own image and logs in and signs up from a clean address, a Tor exit and a VPN. Both run in Docker or with Maven and Java 17 or later.
+`mvn package` builds the jar and runs the unit tests against a stand-in API. `scripts/e2e.sh [<keycloak version>]` installs the jar in Keycloak's own image and logs in and signs up from a clean address, a Tor node and a VPN. Both run in Docker or with Maven and Java 17 or later.
 
 ## Other Libraries
 
