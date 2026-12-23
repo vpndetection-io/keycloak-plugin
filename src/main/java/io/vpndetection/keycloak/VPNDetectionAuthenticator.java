@@ -4,8 +4,8 @@ import jakarta.ws.rs.core.Response;
 
 import org.jboss.logging.Logger;
 import org.keycloak.authentication.AuthenticationFlowContext;
-import org.keycloak.authentication.AuthenticationFlowError;
 import org.keycloak.authentication.Authenticator;
+import org.keycloak.events.Errors;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserModel;
@@ -52,7 +52,11 @@ final class VPNDetectionAuthenticator implements Authenticator {
             case DENY -> {
                 String message = settings.denyMessage().replace("{signal}", verdict.because().label);
                 Response page = context.form().setError(message).createErrorPage(Response.Status.FORBIDDEN);
-                context.failureChallenge(AuthenticationFlowError.ACCESS_DENIED, page);
+                // Keycloak records nothing for a challenge, so a denial becomes an event here or nowhere.
+                context.getEvent().error(Errors.ACCESS_DENIED);
+                // Never failureChallenge: before 26.6, Keycloak's brute force detection takes that for a wrong
+                // password, and locks out a user whose password was right.
+                context.forceChallenge(page);
             }
             case OTP -> {
                 context.getAuthenticationSession().setAuthNote(OTP_NOTE, "true");
@@ -62,9 +66,10 @@ final class VPNDetectionAuthenticator implements Authenticator {
         }
     }
 
+    /** A request posted back to this step, which has no form of its own: only a denied user can send one. */
     @Override
     public void action(AuthenticationFlowContext context) {
-        context.success();
+        authenticate(context);
     }
 
     @Override

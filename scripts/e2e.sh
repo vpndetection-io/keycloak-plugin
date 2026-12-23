@@ -56,5 +56,8 @@ expect "a Tor login is denied with the message" "allowed here. Try again without
 expect "a VPN login goes to OTP setup" "CONFIGURE_TOTP" "$(login 185.65.134.1)"
 expect "a clean sign-up gets the form" "^200$" "$(signup 8.8.8.8)"
 expect "a Tor sign-up is refused" "^403$" "$(signup 185.220.101.1)"
+expect "and posting to the check gets no one past it" "^denied$" "$(docker run --rm --network "$net" \
+    -e KC="http://${net}-kc:8080" -v "$PWD/e2e:/e2e:ro" "$PYTHON_IMAGE" python /e2e/past_denial.py 185.220.101.1)"
+expect "a denial is an event" 'error="access_denied"' "$(docker logs "${net}-kc" 2>&1 | grep LOGIN_ERROR)"
 expect "the lookups name the extension first" "vpndetection-keycloak/" "$(docker logs "${net}-stub" 2>&1)"
 exit "$failed"
