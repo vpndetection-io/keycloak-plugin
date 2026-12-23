@@ -45,6 +45,11 @@ record Settings(String apiKey, Map<Judge.Signal, Judge.Action> actions, String d
         return new Settings(key, actions, message == null ? DEFAULT_DENY_MESSAGE : message, Duration.ofMinutes(minutes));
     }
 
+    /** What a user denied for this signal is told. */
+    String denial(Judge.Signal signal) {
+        return denyMessage.replace("{signal}", signal.label);
+    }
+
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }

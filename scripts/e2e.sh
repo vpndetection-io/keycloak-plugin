@@ -1,7 +1,7 @@
 #!/bin/bash
-# Installs the built jar in Keycloak's own image beside a stand-in for VPNDetection's API, and logs in and opens the
-# sign-up page from three addresses through a test realm whose flows run the check: a clean one passes, Tor is
-# denied with the realm's message, and a VPN set to "otp" goes to OTP setup. Keycloak runs with --proxy-headers
+# Installs the built jar in Keycloak's own image beside a stand-in for VPNDetection's API, and logs in and signs up
+# from three addresses through a test realm whose flows run the checks: a clean one passes, Tor is denied with the
+# realm's message, and a VPN set to "otp" goes to OTP setup. Keycloak runs with --proxy-headers
 # xforwarded, so each request's X-Forwarded-For is the address the check sees.
 #
 #   scripts/e2e.sh [<keycloak version>]
@@ -41,6 +41,12 @@ function signup() {
         "http://${net}-kc:8080/realms/test/protocol/openid-connect/registrations?client_id=test-client&response_type=code&scope=openid&redirect_uri=http://localhost/cb"
 }
 
+# Opens the sign-up form from $1 and sends it from $2, as the user $3.
+function send_signup() {
+    docker run --rm --network "$net" -e KC="http://${net}-kc:8080" -v "$PWD/e2e:/e2e:ro" "$PYTHON_IMAGE" \
+        python /e2e/sign_up.py "$@"
+}
+
 failed=0
 function expect() {
     if grep -q -- "$2" <<< "$3"; then
@@ -58,6 +64,11 @@ expect "a clean sign-up gets the form" "^200$" "$(signup 8.8.8.8)"
 expect "a Tor sign-up is refused" "^403$" "$(signup 185.220.101.1)"
 expect "and posting to the check gets no one past it" "^denied$" "$(docker run --rm --network "$net" \
     -e KC="http://${net}-kc:8080" -v "$PWD/e2e:/e2e:ro" "$PYTHON_IMAGE" python /e2e/past_denial.py 185.220.101.1)"
-expect "a denial is an event" 'error="access_denied"' "$(docker logs "${net}-kc" 2>&1 | grep LOGIN_ERROR)"
+expect "a sign-up opened from a clean address and sent through Tor is denied" "^denied$" \
+    "$(send_signup 8.8.8.8 185.220.101.1 carol)"
+expect "which is an event" 'error="access_denied"' "$(docker logs "${net}-kc" 2>&1 | grep REGISTER_ERROR)"
+expect "and makes no user, so a clean one takes the name" "^passed$" "$(send_signup 8.8.8.8 8.8.8.8 carol)"
+expect "a sign-up sent through a VPN has to set up OTP" "^otp$" "$(send_signup 8.8.8.8 185.65.134.1 dave)"
+expect "a denied login is an event" 'error="access_denied"' "$(docker logs "${net}-kc" 2>&1 | grep LOGIN_ERROR)"
 expect "the lookups name the extension first" "vpndetection-keycloak/" "$(docker logs "${net}-stub" 2>&1)"
 exit "$failed"

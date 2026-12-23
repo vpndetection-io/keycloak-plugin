@@ -43,6 +43,17 @@
         "hosting_action": "allow",
         "cache_minutes": "0"
       }
+    },
+    {
+      "alias": "vpnd sign-up config",
+      "config": {
+        "vpn_action": "otp",
+        "tor_action": "deny",
+        "proxy_action": "allow",
+        "relay_action": "allow",
+        "hosting_action": "allow",
+        "cache_minutes": "0"
+      }
     }
   ],
   "authenticationFlows": [
@@ -139,6 +150,14 @@
           "authenticator": "registration-password-action",
           "requirement": "REQUIRED",
           "priority": 50,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "vpndetection-signup-check",
+          "authenticatorConfig": "vpnd sign-up config",
+          "requirement": "REQUIRED",
+          "priority": 60,
           "autheticatorFlow": false,
           "userSetupAllowed": false
         }
