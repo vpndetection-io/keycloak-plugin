@@ -24,6 +24,9 @@ import org.keycloak.provider.ProviderConfigProperty;
 public final class VPNDetectionSignUpCheck implements FormAction, FormActionFactory {
     public static final String ID = "vpndetection-signup-check";
 
+    // Its own, never the login step's: a sign-up given up for a login in the same tab would mark that login too.
+    private static final String OTP_NOTE = "vpndetection.signup-otp";
+
     private static final AuthenticationExecutionModel.Requirement[] CHOICES = {
         AuthenticationExecutionModel.Requirement.REQUIRED, AuthenticationExecutionModel.Requirement.DISABLED,
     };
@@ -32,7 +35,7 @@ public final class VPNDetectionSignUpCheck implements FormAction, FormActionFact
     public void validate(ValidationContext context) {
         Settings settings = Settings.from(context.getAuthenticatorConfig());
         Judge.Verdict verdict = Check.run(settings, context.getConnection(), context.getEvent());
-        context.getAuthenticationSession().removeAuthNote(VPNDetectionAuthenticator.OTP_NOTE);
+        context.getAuthenticationSession().removeAuthNote(OTP_NOTE);
         if (verdict.action() == Judge.Action.DENY) {
             context.error(Errors.ACCESS_DENIED);
             context.excludeOtherErrors();
@@ -41,17 +44,17 @@ public final class VPNDetectionSignUpCheck implements FormAction, FormActionFact
             return;
         }
         if (verdict.action() == Judge.Action.OTP) {
-            context.getAuthenticationSession().setAuthNote(VPNDetectionAuthenticator.OTP_NOTE, "true");
+            context.getAuthenticationSession().setAuthNote(OTP_NOTE, "true");
         }
         context.success();
     }
 
     @Override
     public void success(FormContext context) {
-        if (!"true".equals(context.getAuthenticationSession().getAuthNote(VPNDetectionAuthenticator.OTP_NOTE))) {
+        if (!"true".equals(context.getAuthenticationSession().getAuthNote(OTP_NOTE))) {
             return;
         }
-        // The user is made by a step of this form too, which an admin may have put after this one.
+        // Put before the step that makes the user, this one has no user to keep the action, only the session.
         if (context.getUser() != null) {
             context.getUser().addRequiredAction(UserModel.RequiredAction.CONFIGURE_TOTP);
         } else {
@@ -95,7 +98,8 @@ public final class VPNDetectionSignUpCheck implements FormAction, FormActionFact
     @Override
     public String getHelpText() {
         return "Looks up the address a sign-up is sent from with VPNDetection, and denies it, has the new user set up "
-                + "OTP, or lets it through, by the action set for each signal.";
+                + "OTP, or lets it through, by the action set for each signal. Put it at the end of the form, after "
+                + "the step that creates the user.";
     }
 
     @Override

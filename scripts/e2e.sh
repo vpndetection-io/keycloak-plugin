@@ -68,6 +68,9 @@ expect "a sign-up opened from a clean address and sent through Tor is denied" "^
     "$(send_signup 8.8.8.8 185.220.101.1 carol)"
 expect "which is an event" 'error="access_denied"' "$(docker logs "${net}-kc" 2>&1 | grep REGISTER_ERROR)"
 expect "and makes no user, so a clean one takes the name" "^passed$" "$(send_signup 8.8.8.8 8.8.8.8 carol)"
+expect "a denied sign-up with a taken name is told of the denial" "^denied$" "$(send_signup 8.8.8.8 185.220.101.1 carol)"
+expect "and its event says so, whatever its error" 'vpndetection_action="deny"' \
+    "$(docker logs "${net}-kc" 2>&1 | grep REGISTER_ERROR | tail -1)"
 expect "a sign-up sent through a VPN has to set up OTP" "^otp$" "$(send_signup 8.8.8.8 185.65.134.1 dave)"
 expect "a denied login is an event" 'error="access_denied"' "$(docker logs "${net}-kc" 2>&1 | grep LOGIN_ERROR)"
 expect "the lookups name the extension first" "vpndetection-keycloak/" "$(docker logs "${net}-stub" 2>&1)"

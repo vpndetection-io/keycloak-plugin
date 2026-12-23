@@ -12,7 +12,7 @@ Download `vpndetection-keycloak-<version>.jar` from the [latest release](https:/
 1. Under **Authentication**, duplicate the **browser** flow. After **Username Password Form**, add the step **VPNDetection: Check the Address** as Required, and set its key and the action for each signal.
 2. To require OTP, add a Conditional sub-flow after it holding **VPNDetection: Signal Requires OTP** and **OTP Form**, both Required.
 3. Bind the flow as the browser flow.
-4. For sign-ups, duplicate the **registration** flow, add the step of the same name at the end of its form, as Required, set its key and actions, and bind that flow too.
+4. For sign-ups, duplicate the **registration** flow, add the step of the same name at the end of its form, after **Registration User Profile Creation**, as Required. Set its key and actions, and bind that flow too.
 
 Put the sign-up check inside the form, as in step 4. In front of the form it checks only the address the form is opened from, so someone could open it at home and send it through Tor.
 
@@ -32,7 +32,7 @@ Get a key at [app.vpndetection.io/api/keys](https://app.vpndetection.io/api/keys
 - When one address raises several signals, the strongest action wins: deny, then OTP, then allow.
 - When the API doesn't answer within 3 seconds, or answers with an error, the user goes through: a lookup never locks anyone out.
 - A signal your key's answers don't cover changes nothing, and a private or reserved address raises nothing.
-- Each login or sign-up event carries the verdict as details, `vpndetection_signals` (such as `vpn,hosting`) and `vpndetection_action`. A denial is an `access_denied` event.
+- Each login or sign-up event carries the verdict as details, `vpndetection_signals` (such as `vpn,hosting`) and `vpndetection_action`. A denied login is an `access_denied` event. So is a denied sign-up, unless another part of its form was wrong too, and `vpndetection_action` is `deny` either way.
 
 ## What it sends
 
