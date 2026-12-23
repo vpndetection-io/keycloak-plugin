@@ -53,7 +53,7 @@ final class VPNDetectionAuthenticator implements Authenticator {
                 String message = settings.denyMessage().replace("{signal}", verdict.because().label);
                 Response page = context.form().setError(message).createErrorPage(Response.Status.FORBIDDEN);
                 // Keycloak records nothing for a challenge, so a denial becomes an event here or nowhere.
-                context.getEvent().error(Errors.ACCESS_DENIED);
+                context.getEvent().user(context.getUser()).error(Errors.ACCESS_DENIED);
                 // Never failureChallenge: before 26.6, Keycloak's brute force detection takes that for a wrong
                 // password, and locks out a user whose password was right.
                 context.forceChallenge(page);

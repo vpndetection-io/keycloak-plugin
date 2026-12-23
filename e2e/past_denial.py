@@ -1,4 +1,4 @@
-"""Tries to sign up past a denial from the address in argv[1], and prints `denied` or `past`.
+"""Tries to sign up past a denial from the address in argv[1], and prints `denied`, `past` or what else came back.
 
 A denied user can post to the check itself, with the session code of the login page they can open and the check's
 ID, which Keycloak's own page-expired page links.
@@ -31,7 +31,7 @@ def request(url, form=None):
         answer = OPENER.open(urllib.request.Request(url, data=data, headers={"X-Forwarded-For": sys.argv[1]}))
     except urllib.error.HTTPError as error:
         answer = error
-    return answer.headers.get("Location") or "", html.unescape(answer.read().decode())
+    return answer.headers.get("Location") or "", html.unescape(answer.read().decode()), answer.status
 
 
 page = request(f"{REALM}/protocol/openid-connect/auth?client_id=test-client&response_type=code&scope=openid"
@@ -43,7 +43,12 @@ request(sign_up + urllib.parse.urlencode({k: query[k] for k in ("client_id", "ta
 stale = {k: v for k, v in query.items() if k != "session_code"} | {"execution": "0" * 8}
 expired = request(sign_up + urllib.parse.urlencode(stale))[1]
 check = re.search(r"execution=([0-9a-f-]{36})", expired).group(1)
-location, page = request(sign_up + urllib.parse.urlencode(query | {"execution": check}), form={})
+location, page, status = request(sign_up + urllib.parse.urlencode(query | {"execution": check}), form={})
 if location.startswith(os.environ["KC"]):
-    location, page = request(location)
-print("past" if "kc-register-form" in page else "denied")
+    location, page, status = request(location)
+if "kc-register-form" in page:
+    print("past")
+elif status == 403 and "allowed here. Try again without it." in page:
+    print("denied")
+else:
+    print(f"neither: {status} {location} {page[:300]}")
