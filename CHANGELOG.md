@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.1.0 - 2026-12-23
+
+### Features
+
+- Check a sign-up from inside its form, on the address it is sent from ([`6a3bba1`](https://github.com/vpndetection-io/keycloak-plugin/commit/6a3bba17c859981a64d39a8c11a7e3fdf1cd3a42))
+  - If your realm checks sign-ups, move the check into the registration form, as step 4 of the README says. In front of the form it checks only the address the form is opened from, so someone could open it at home and send it through Tor.
+  - `otp` on a sign-up has the new user set up OTP.
+
 ## 1.0.1 - 2026-12-23
 
 ### Fixes
