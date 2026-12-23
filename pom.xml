@@ -5,7 +5,7 @@
 
     <groupId>io.vpndetection</groupId>
     <artifactId>vpndetection-keycloak</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packaging>jar</packaging>
 
     <name>VPNDetection for Keycloak</name>
