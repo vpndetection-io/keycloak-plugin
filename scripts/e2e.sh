@@ -9,7 +9,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-KEYCLOAK="${1:-26.8.2}"
+KEYCLOAK="${1:-26.8.3}"
 PYTHON_IMAGE="python:3.12.16-slim-bookworm"
 CURL_IMAGE="curlimages/curl:8.17.0"
 jar="$(ls target/vpndetection-keycloak-*.jar | grep -v original | head -1)"
